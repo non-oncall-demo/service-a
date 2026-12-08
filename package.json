@@ -1,0 +1,12 @@
+{
+  "name": "service-a",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Order intake API. Clients send orders as XML.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^3.21.1"
+  }
+}
