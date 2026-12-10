@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies goes into the build context: the image becomes a public package
+# (H-4), so nothing else of the repository may reach it.
+*
+!package.json
+!package-lock.json
+!src/

@@ -1,9 +1,9 @@
 name: Service A CI
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'rehearsal-*']
   push:
-    branches: [main]
+    branches: [main, 'rehearsal-*']
 
 permissions:
   contents: read
