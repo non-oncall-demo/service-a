@@ -1,18 +1,18 @@
-const parser = require('fast-xml-parser');
+const { XMLParser, XMLValidator } = require('fast-xml-parser');
 
-const ORDER_OPTIONS = {
+const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '',
-  attrNodeName: 'attrs',
-  parseNodeValue: true,
+  attributesGroupName: 'attrs',
+  parseTagValue: true,
   // SKUs are stored upper-case.
-  tagValueProcessor: (value, tagName) => (tagName === 'sku' ? String(value).toUpperCase() : value),
-};
+  tagValueProcessor: (tagName, value) => (tagName === 'sku' ? String(value).toUpperCase() : value),
+});
 
 // Parses an order document. The XML comes from the client.
 function parseOrder(xml) {
-  if (parser.validate(xml) !== true) throw new Error('invalid order XML');
-  const { order } = parser.parse(xml, ORDER_OPTIONS);
+  if (XMLValidator.validate(xml) !== true) throw new Error('invalid order XML');
+  const { order } = parser.parse(xml);
   const items = [].concat(order.item ?? []);
   return {
     id: order.attrs.id,
