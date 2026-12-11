@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      IMAGE: ghcr.io/non-oncall-demo/service-a-runtime-demo@sha256:32fdbb6e55106afa2b27317f1c674d67bf42bff13c3c8f0cd70aab6ac8dc145b
+      IMAGE: ghcr.io/non-oncall-demo/service-a-runtime-demo@sha256:e7ee056201eff1285f6a2713626aef5f17234a5ca35b611fc46b3c0b75192f45
     steps:
       - name: Export the previously verified private image
         env:
@@ -27,8 +27,8 @@ jobs:
           trap 'rm -f "$authfile"' EXIT
           printf '%s' "$GHCR_TOKEN" | skopeo login --authfile "$authfile" --username "$GITHUB_ACTOR" --password-stdin ghcr.io
           skopeo copy --preserve-digests --src-authfile "$authfile" \
-            "docker://$IMAGE" "oci-archive:$RUNNER_TEMP/service-a-runtime.oci.tar:demo"
-          digest=$(skopeo inspect --raw "oci-archive:$RUNNER_TEMP/service-a-runtime.oci.tar:demo" | sha256sum | cut -d ' ' -f 1)
+            "docker://$IMAGE" "oci-archive:$RUNNER_TEMP/service-a-runtime.oci.tar:release-13d7a05"
+          digest=$(skopeo inspect --raw "oci-archive:$RUNNER_TEMP/service-a-runtime.oci.tar:release-13d7a05" | sha256sum | cut -d ' ' -f 1)
           test "sha256:$digest" = "${IMAGE##*@}"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
