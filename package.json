@@ -7,6 +7,6 @@
     "test": "node --test"
   },
   "dependencies": {
-    "fast-xml-parser": "^3.21.1"
+    "fast-xml-parser": "5.12.1"
   }
 }
