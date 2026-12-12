@@ -18,7 +18,6 @@ jobs:
     environment: non-oncall-runtime-demo
     env:
       IMAGE_REPOSITORY: ghcr.io/non-oncall-demo/service-a-runtime-demo
-      SYFT: anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -42,28 +41,11 @@ jobs:
           printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
           printf 'Image: `%s@%s`\n' "$IMAGE_REPOSITORY" "$digest" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Generate the CycloneDX SBOM for the image manifest
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-        run: |
-          set -euo pipefail
-          docker run --rm -e SYFT_CHECK_FOR_APP_UPDATE=false -e DOCKER_CONFIG=/config \
-            -v "$HOME/.docker/config.json:/config/config.json:ro" "$SYFT" \
-            "registry:$IMAGE_REPOSITORY@$DIGEST" --platform linux/amd64 -o cyclonedx-json > "$RUNNER_TEMP/sbom.cdx.json"
-          jq -e --arg digest "$DIGEST" --arg repository "$IMAGE_REPOSITORY" \
-            '.metadata.component | .type == "container" and .name == $repository and .version == $digest' \
-            "$RUNNER_TEMP/sbom.cdx.json" >/dev/null
-
-      - name: Submit the SBOM to Non-OnCall
-        env:
-          DIGEST: ${{ steps.build.outputs.digest }}
-          NOC_INTAKE_URL: ${{ vars.NOC_INTAKE_URL }}
-          NOC_SBOM_TOKEN: ${{ secrets.NOC_SBOM_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "$NOC_SBOM_TOKEN"
-          result=$(curl --fail-with-body -sS --max-time 60 \
-            -H "Authorization: Bearer $NOC_SBOM_TOKEN" --data-binary @"$RUNNER_TEMP/sbom.cdx.json" \
-            "$NOC_INTAKE_URL/intake/v1/services/service-a-runtime-demo/sboms?digest=$DIGEST&commit=$GITHUB_SHA&ci_run_id=$GITHUB_RUN_ID")
-          printf '%s\n' "$result" | jq .
-          printf 'CycloneDX SBOM submitted for `%s`.\n' "$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+      - name: Generate and submit the image SBOM
+        uses: non-oncall-demo/non-oncall-sbom-action@e46771bad4087c9cf310d0523f203b37f9bbb032
+        with:
+          service: service-a-runtime-demo
+          image: ${{ env.IMAGE_REPOSITORY }}
+          digest: ${{ steps.build.outputs.digest }}
+          endpoint: ${{ vars.NOC_INTAKE_URL }}
+          token: ${{ secrets.NOC_SBOM_TOKEN }}
